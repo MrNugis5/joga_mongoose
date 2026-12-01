@@ -7,7 +7,7 @@ class ArticleRepository {
 
   findAll = () => this.Article.find().populate({ path: 'author_id', model: Author }).sort({ published: -1 }).lean();
 
-  findBySlug = (slug) => this.Article.findOne({ slug }).populate({ path: 'author_id', model: Author }).lean();
+  findBySlug = (slug) => this.Article.findOne({ slug }).populate({ path: 'author_id', model: Author, select: 'name' }).lean();
 
   findById = (id) => this.Article.findById(id).lean();
 
