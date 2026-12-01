@@ -6,7 +6,10 @@ const connectToDatabase = async () =>{
         throw new Error("MONGODB_URI is not set in .env");
     }
 
-    await mongoose.connect(uri);
+    await mongoose.connect(uri, {
+        autoCreate: false,
+        autoIndex:false
+    } );
     console.log("connected")
 } 
 
