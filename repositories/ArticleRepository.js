@@ -1,23 +1,20 @@
 const Author = require('../models/Author');
+const mapToEntity = require('../utils/mapToEntity');
 
 class ArticleRepository {
   constructor(ArticleModel) {
     this.Article = ArticleModel;
   }
 
-  findAll = async () => { 
-    const articles = await this.Article.find().lean();
-    return articles.map(article => ({
-      ...article,
-      id: article._id.toString(),
-    }));
-  };
+  findAll = async () => mapToEntity(await this.Article.find().lean());
 
-  findBySlug = (slug) => this.Article.findOne({ slug }).populate({ path: 'author_id', model: Author, select: 'name' }).lean();
+  findBySlug = async (slug) => mapToEntity(await this.Article.findOne({ slug })
+    .populate({ path: 'author_id', model: Author, select: 'name' })
+    .lean());
 
-  findById = (id) => this.Article.findById(id).lean();
+  findById = async (id) => mapToEntity(await this.Article.findById(id).lean());
 
-  create = (articleData) => this.Article.create(articleData);
+  create = async (articleData) => mapToEntity(await this.Article.create(articleData));
 
   updateById = async (id, changes) => {
     const result = await this.Article.updateOne({ _id: id }, { $set: changes }, {
@@ -26,7 +23,7 @@ class ArticleRepository {
     if (result.matchedCount === 0) {
       return null;
     }
-    return this.Article.findById(id).lean();
+    return mapToEntity(await this.Article.findById(id).lean());
   };
 
   deleteById = (id) => this.Article.deleteOne({ _id: id });

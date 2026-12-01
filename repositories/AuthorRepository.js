@@ -8,12 +8,12 @@ class AuthorRepository {
 
 	findAll = async () => {
 		const authors = await this.Author.find().sort({ name: 1 }).lean();
-		return authors.map(mapToEntity);
+		return mapToEntity(authors);
 	};
 
 	findById = async (id) => mapToEntity(await this.Author.findById(id).populate("articles").lean());
 
-	create = (authorData) => this.Author.create(authorData);
+	create = async (authorData) => mapToEntity(await this.Author.create(authorData));
 
 	updateById = async (id, changes) => {
 		const result = await this.Author.updateOne({ _id: id }, { $set: changes }, {
@@ -29,12 +29,7 @@ class AuthorRepository {
 
 	count = (filter = {}) => this.Author.countDocuments(filter);
 
-    findByIdWithArticles = async (id) => {
-        if (!mongoose.IsObjectIdOrHexString(id)) {
-            return null;
-        }
-        return mapToEntity(await this.Author.findById(id).populate("articles").lean());
-    };
+	findByIdWithArticles = (id) => this.findById(id);
 }
 
 module.exports = AuthorRepository;
