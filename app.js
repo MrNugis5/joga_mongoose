@@ -1,4 +1,6 @@
 const express = require("express")
+const articleRouter = require('./routes/article');
+const authorRouter = require('./routes/author');
 
 class Application {
     constructor(database){
@@ -16,6 +18,10 @@ class Application {
     }
     
     initRoutes() {
+        this.app.use('/', articleRouter);
+        this.app.use('/article', articleRouter);
+        this.app.use('/', authorRouter);
+
         this.app.get("/health", (req, res) => {
             res.json({
                 ok: true,
