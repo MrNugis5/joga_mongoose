@@ -6,4 +6,11 @@ const authorSchema = new mongoose.Schema({
     collection: "authors", versionKey: false
 } );
 
+authorSchema.virtual("articles", {
+    ref: "Article",
+    localField: "_id",
+    foreignField: "author_id",
+    justOne: false
+});
+
 module.exports = mongoose.model("Author", authorSchema)

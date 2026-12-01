@@ -5,7 +5,13 @@ class ArticleRepository {
     this.Article = ArticleModel;
   }
 
-  findAll = () => this.Article.find().populate({ path: 'author_id', model: Author }).sort({ published: -1 }).lean();
+  findAll = async () => { 
+    const articles = await this.Article.find().lean();
+    return articles.map(article => ({
+      ...article,
+      id: article._id.toString(),
+    }));
+  };
 
   findBySlug = (slug) => this.Article.findOne({ slug }).populate({ path: 'author_id', model: Author, select: 'name' }).lean();
 

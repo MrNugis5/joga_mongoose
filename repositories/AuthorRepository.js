@@ -1,17 +1,17 @@
 const Article = require('../models/Article');
+const mapToEntity = require('../utils/mapToEntity');
 
 class AuthorRepository {
 	constructor(AuthorModel) {
 		this.Author = AuthorModel;
 	}
 
-	findAll = () => this.Author.find().sort({ name: 1 }).lean();
+	findAll = async () => {
+		const authors = await this.Author.find().sort({ name: 1 }).lean();
+		return authors.map(mapToEntity);
+	};
 
-	findById = (id) => this.Author.findById(id).populate({
-		path: 'articles',
-		model: Article,
-		options: { sort: { _id: 1 } },
-	});
+	findById = async (id) => mapToEntity(await this.Author.findById(id).populate("articles").lean());
 
 	create = (authorData) => this.Author.create(authorData);
 
@@ -22,12 +22,19 @@ class AuthorRepository {
 		if (result.matchedCount === 0) {
 			return null;
 		}
-		return this.Author.findById(id).lean();
+		return mapToEntity(await this.Author.findById(id).lean());
 	};
 
 	deleteById = (id) => this.Author.deleteOne({ _id: id });
 
 	count = (filter = {}) => this.Author.countDocuments(filter);
+
+    findByIdWithArticles = async (id) => {
+        if (!mongoose.IsObjectIdOrHexString(id)) {
+            return null;
+        }
+        return mapToEntity(await this.Author.findById(id).populate("articles").lean());
+    };
 }
 
 module.exports = AuthorRepository;
