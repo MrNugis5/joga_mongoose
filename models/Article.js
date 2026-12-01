@@ -10,7 +10,8 @@ const articleSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Author",
         required: true
-    }   
+    },
+    tags: { type: [{type: mongoose.Schema.Types.ObjectId, ref: "Tag"}], default: [] }
 }, {
     collection: "articles", versionKey: false
 } 

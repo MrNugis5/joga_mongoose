@@ -1,4 +1,5 @@
 const Author = require('../models/Author');
+const Tag = require('../models/Tag');
 const mapToEntity = require('../utils/mapToEntity');
 
 class ArticleRepository {
@@ -10,6 +11,7 @@ class ArticleRepository {
 
   findBySlug = async (slug) => mapToEntity(await this.Article.findOne({ slug })
     .populate({ path: 'author_id', model: Author, select: 'name' })
+    .populate({ path: 'tags', model: Tag, select: 'name' })
     .lean());
 
   findById = async (id) => mapToEntity(await this.Article.findById(id).lean());
