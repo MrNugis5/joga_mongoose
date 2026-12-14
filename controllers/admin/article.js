@@ -5,20 +5,40 @@ const ArticleService = require('../../Services/ArticleService');
 const AuthorService = require('../../Services/AuthorService');
 
 const createArticle = async (req, res) => {
-  const { name, slug, image, body, author_id } = req.body;
+  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+    return res.status(400).json({ message: 'Article data must be provided as a JSON object.' });
+  }
+
+  const { name, slug, image, body, author_id, tags = [] } = req.body;
+  const requiredTextFields = [name, slug, image, body];
+  if (
+    !requiredTextFields.every((value) => typeof value === 'string' && value.trim()) ||
+    !mongoose.isObjectIdOrHexString(author_id) ||
+    !Array.isArray(tags) ||
+    !tags.every((tagId) => mongoose.isObjectIdOrHexString(tagId))
+  ) {
+    return res.status(400).json({ message: 'Invalid article data.' });
+  }
 
   try {
-    await ArticleService.createArticle({
+    const article = await ArticleService.createArticle({
       name,
       slug,
       image,
       body,
       author_id,
+      tags,
     });
 
-    return res.status(200).json({ message: 'Article created successfully' });
+    return res.status(201).json({ message: 'Article created successfully', article });
   } catch (error) {
-    return res.status(400).json({ message: error.message });
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'An article with this slug already exists.' });
+    }
+    if (error.name === 'ValidationError' || error.name === 'CastError') {
+      return res.status(400).json({ message: error.message });
+    }
+    return res.status(500).json({ message: error.message });
   }
 };
 
