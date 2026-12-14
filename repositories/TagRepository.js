@@ -8,6 +8,8 @@ class TagRepository {
     this.Tag = TagModel;
   }
 
+  findAll = async () => mapToEntity(await this.Tag.find().sort({ name: 1 }).lean());
+
   findByNameWithArticles = async (name) => mapToEntity(await this.Tag.findOne({ name })
     .populate({
       path: 'articles',

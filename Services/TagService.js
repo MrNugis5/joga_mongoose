@@ -8,6 +8,8 @@ class TagService {
     this.repository = repository;
   }
 
+  getAllTags = () => this.repository.findAll();
+
   getTagByNameWithArticles = (name) => this.repository.findByNameWithArticles(name);
 }
 
