@@ -101,7 +101,7 @@ const updateArticle = async (req, res) => {
 
 const deleteArticle = async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) {
+  if (!mongoose.isObjectIdOrHexString(id)) {
     return res.status(400).json({ message: 'Article id must be a valid MongoDB ObjectId.' });
   }
 
